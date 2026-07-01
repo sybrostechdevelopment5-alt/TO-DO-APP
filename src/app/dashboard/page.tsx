@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 import TaskList from "./task-list";
 import NewTaskForm from "./new-task-form";
+import { AppHeader, SignOutButton } from "@/components/app-header";
+import { StatCard } from "@/components/ui";
+import { CheckCircleIcon, ClockIcon, FlagIcon, LayersIcon } from "@/components/icons";
 
 // Reads the logged-in user's session (cookies), so render dynamically
 // per request — never pre-rendered at build time.
@@ -21,33 +23,67 @@ export default async function DashboardPage() {
     .eq("user_id", user?.id ?? "")
     .order("created_at", { ascending: false });
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-          <div>
-            <h1 className="text-lg font-semibold text-gray-900">My Tasks</h1>
-            <p className="text-sm text-gray-500">{user?.email}</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/dashboard/all"
-              className="text-sm font-medium text-gray-900 hover:underline"
-            >
-              View All Tasks
-            </Link>
-            <form action={signOut}>
-              <button className="text-sm font-medium text-gray-500 hover:text-gray-900">
-                Sign out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
+  const list = tasks ?? [];
+  const stats = {
+    total: list.length,
+    inProgress: list.filter((t) => t.status === "in_progress").length,
+    done: list.filter((t) => t.status === "done").length,
+    high: list.filter((t) => t.priority === "high").length,
+  };
 
-      <main className="mx-auto max-w-3xl px-4 py-8">
+  return (
+    <div className="min-h-screen">
+      <AppHeader
+        email={user?.email}
+        active="my-tasks"
+        signOutSlot={
+          <form action={signOut}>
+            <SignOutButton />
+          </form>
+        }
+      />
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {/* Page title */}
+        <div className="mb-6">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            My Tasks
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Track and manage everything on your plate.
+          </p>
+        </div>
+
+        {/* Stats */}
+        <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <StatCard
+            label="Total"
+            value={stats.total}
+            icon={<LayersIcon className="h-4 w-4" />}
+            accent="text-indigo-600"
+          />
+          <StatCard
+            label="In Progress"
+            value={stats.inProgress}
+            icon={<ClockIcon className="h-4 w-4" />}
+            accent="text-blue-600"
+          />
+          <StatCard
+            label="Completed"
+            value={stats.done}
+            icon={<CheckCircleIcon className="h-4 w-4" />}
+            accent="text-emerald-600"
+          />
+          <StatCard
+            label="High priority"
+            value={stats.high}
+            icon={<FlagIcon className="h-4 w-4" />}
+            accent="text-rose-600"
+          />
+        </div>
+
         <NewTaskForm />
-        <TaskList tasks={tasks ?? []} currentUserId={user?.id ?? ""} />
+        <TaskList tasks={list} currentUserId={user?.id ?? ""} />
       </main>
     </div>
   );
