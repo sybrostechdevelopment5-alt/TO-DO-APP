@@ -4,6 +4,10 @@ import { signOut } from "./actions";
 import TaskList from "./task-list";
 import NewTaskForm from "./new-task-form";
 
+// Reads the logged-in user's session (cookies), so render dynamically
+// per request — never pre-rendered at build time.
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
   const supabase = await createClient();
 

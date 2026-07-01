@@ -3,6 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 import TaskList from "../task-list";
 import EmployeeFilter from "./employee-filter";
 
+// Reads the logged-in user's session (cookies), so render dynamically
+// per request — never pre-rendered at build time.
+export const dynamic = "force-dynamic";
+
 export default async function AllTasksPage({
   searchParams,
 }: {
